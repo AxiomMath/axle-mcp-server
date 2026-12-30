@@ -88,8 +88,6 @@ def public_base_url(scope: Any) -> str:
     }
     # Host is set by the proxy; X-Forwarded-Host is client-controlled and not trusted.
     host = (headers.get("host") or "").split(",", 1)[0].strip()
-    # A comma-separated list serves several hostnames; each request gets the one it came in on,
-    # so a sign-in stays bound to that hostname. Any other host gets the first.
     configured = [
         u.strip().rstrip("/")
         for u in os.environ.get("AXLE_MCP_PUBLIC_URL", "").split(",")
