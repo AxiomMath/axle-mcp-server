@@ -120,6 +120,21 @@ def test_public_base_url_env_and_headers(monkeypatch: pytest.MonkeyPatch) -> Non
     assert auth.public_base_url(scope) == "https://configured.test"
 
 
+def test_public_base_url_list_picks_the_request_host(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv(
+        "AXLE_MCP_PUBLIC_URL", "https://mcp.axle.axiommath.ai, https://mcp.axiommath.ai/"
+    )
+
+    def scope(host: bytes) -> dict[str, Any]:
+        return {"scheme": "http", "headers": [(b"host", host)]}
+
+    assert auth.public_base_url(scope(b"mcp.axiommath.ai")) == "https://mcp.axiommath.ai"
+    assert auth.public_base_url(scope(b"MCP.AXLE.axiommath.ai")) == "https://mcp.axle.axiommath.ai"
+    assert auth.public_base_url(scope(b"axle-mcp-abc.a.run.app")) == (
+        "https://mcp.axle.axiommath.ai"
+    )
+
+
 async def test_dcr_public_client_roundtrip(provider: auth.AxleOAuthProvider) -> None:
     from mcp.shared.auth import OAuthClientMetadata
 

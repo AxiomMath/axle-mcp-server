@@ -83,16 +83,23 @@ current_base_url: contextvars.ContextVar[str] = contextvars.ContextVar("axle_mcp
 
 
 def public_base_url(scope: Any) -> str:
-    configured = os.environ.get("AXLE_MCP_PUBLIC_URL", "").strip()
-    if configured:
-        return configured.rstrip("/")
     headers = {
         k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", [])
     }
-    scheme = headers.get("x-forwarded-proto", scope.get("scheme") or "http")
-    scheme = scheme.split(",", 1)[0].strip() or "http"
     # Host is set by the proxy; X-Forwarded-Host is client-controlled and not trusted.
     host = (headers.get("host") or "").split(",", 1)[0].strip()
+    configured = [
+        u.strip().rstrip("/")
+        for u in os.environ.get("AXLE_MCP_PUBLIC_URL", "").split(",")
+        if u.strip()
+    ]
+    if configured:
+        return next(
+            (u for u in configured if urllib.parse.urlparse(u).netloc.lower() == host.lower()),
+            configured[0],
+        )
+    scheme = headers.get("x-forwarded-proto", scope.get("scheme") or "http")
+    scheme = scheme.split(",", 1)[0].strip() or "http"
     if not host:
         server = scope.get("server")
         host = f"{server[0]}:{server[1]}" if server else "localhost"

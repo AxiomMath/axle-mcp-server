@@ -14,7 +14,7 @@ verification and manipulation tools to AI agents.
 ### Claude (web, desktop, mobile)
 
 1. Open [Customize → Connectors](https://claude.ai/customize/connectors) → **Add** → **Add custom connector**.
-2. Name: `Axle`. Remote MCP server URL: `https://mcp.axiommath.ai/mcp`. Click **Add**.
+2. Name: `Axle`. Remote MCP server URL: `https://mcp.axle.axiommath.ai/mcp`. Click **Add**.
 3. Click **Add** again to accept the default client settings.
 4. Click **Connect** and paste your API key on the sign-in page.
 5. In a chat, open the **+** menu → **Connectors** and switch **Axle** on.
@@ -24,21 +24,21 @@ verification and manipulation tools to AI agents.
 Needs a paid plan and Developer mode (**Settings → Security and login**).
 
 1. Open [ChatGPT Plugins](https://chatgpt.com/plugins) → **+**.
-2. Name: `Axle`. MCP server URL: `https://mcp.axiommath.ai/mcp`. Authentication: **OAuth**.
+2. Name: `Axle`. MCP server URL: `https://mcp.axle.axiommath.ai/mcp`. Authentication: **OAuth**.
 3. Create it and paste your API key on the sign-in page.
 4. In a chat, add Axle from the **+** → **Developer mode** menu.
 
 ### Claude Code
 
 ```bash
-claude mcp add --transport http axle https://mcp.axiommath.ai/mcp
+claude mcp add --transport http axle https://mcp.axle.axiommath.ai/mcp
 ```
 
 Then run `/mcp` and paste your API key on the page that opens. To skip the
 browser, pass the key directly:
 
 ```bash
-claude mcp add --transport http axle https://mcp.axiommath.ai/mcp \
+claude mcp add --transport http axle https://mcp.axle.axiommath.ai/mcp \
   --header "Authorization: Bearer your_api_key_here"
 ```
 
@@ -49,7 +49,7 @@ claude mcp add --transport http axle https://mcp.axiommath.ai/mcp \
   "mcpServers": {
     "axle": {
       "type": "http",
-      "url": "https://mcp.axiommath.ai/mcp",
+      "url": "https://mcp.axle.axiommath.ai/mcp",
       "headers": {
         "Authorization": "Bearer your_api_key_here"
       }
