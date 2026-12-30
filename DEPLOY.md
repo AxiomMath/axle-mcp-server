@@ -1,20 +1,33 @@
-# Deploying mcp.axiommath.ai
+# Deploying mcp.axle.axiommath.ai
 
 Cloud Run service `axle-mcp`, project `axle-mcp-server`, region `us-central1`,
-built from source. `mcp.axiommath.ai` is a domain mapping onto it.
+built from source. `mcp.axle.axiommath.ai` and the old `mcp.axiommath.ai` are domain
+mappings onto it. Each serves its own sign-ins, so connectors added with the old URL keep
+working until it is retired.
 
 ```bash
 gcloud auth login
 gcloud run deploy axle-mcp --source . --project axle-mcp-server --region us-central1 \
   --set-secrets AXLE_MCP_TOKEN_SECRET=axle-mcp-token-secret:latest \
-  --set-env-vars AXLE_MCP_PUBLIC_URL=https://mcp.axiommath.ai
+  --set-env-vars '^@^AXLE_MCP_PUBLIC_URL=https://mcp.axle.axiommath.ai,https://mcp.axiommath.ai'
 ```
 
 Then check:
 
 ```bash
-curl -s https://mcp.axiommath.ai/            # "token_secret": "configured"
-curl -si -X POST https://mcp.axiommath.ai/mcp | head -5   # 401 with WWW-Authenticate
+curl -s https://mcp.axle.axiommath.ai/            # "token_secret": "configured"
+curl -si -X POST https://mcp.axle.axiommath.ai/mcp | head -5   # 401 with WWW-Authenticate
+curl -si -X POST https://mcp.axiommath.ai/mcp | grep -i www-auth   # names mcp.axiommath.ai
+```
+
+The `^@^` prefix makes `@` the separator, so the comma stays in the value.
+
+The new hostname's mapping, once (its DNS record, a CNAME to `ghs.googlehosted.com.`, is in
+`AxiomMath/aws-infrastructure` `dns/axiommath.ai.zone`):
+
+```bash
+gcloud beta run domain-mappings create --service axle-mcp --domain mcp.axle.axiommath.ai \
+  --project axle-mcp-server --region us-central1
 ```
 
 `AXLE_MCP_TOKEN_SECRET` (Secret Manager) encrypts the sign-in tokens; rotating
