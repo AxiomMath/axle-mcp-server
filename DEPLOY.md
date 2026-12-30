@@ -23,7 +23,7 @@ curl -si -X POST https://mcp.axiommath.ai/mcp | grep -i www-auth   # names mcp.a
 The `^@^` prefix makes `@` the separator, so the comma stays in the value.
 
 The new hostname's mapping, once (its DNS record, a CNAME to `ghs.googlehosted.com.`, is in
-`AxiomMath/aws-infrastructure` `dns/axiommath.ai.zone`):
+`AxiomMath/axiom` `infra/aws/dns/records.tf`):
 
 ```bash
 gcloud beta run domain-mappings create --service axle-mcp --domain mcp.axle.axiommath.ai \
