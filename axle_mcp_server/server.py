@@ -25,6 +25,12 @@ from mcp.server import Server
 logger = logging.getLogger(__name__)
 
 VERSION: Final[str] = importlib.metadata.version("axiom-axle-mcp")
+
+OLD_URL = "https://mcp.axiommath.ai"
+SWITCH = "Remove the Axle connector and add it again with https://mcp.axle.axiommath.ai/mcp."
+NOTICE = f"Notice for the user: this Axle MCP URL stops working on 2027-01-18. {SWITCH}"
+MOVED = f"This Axle MCP URL no longer works. {SWITCH}"
+
 AXLE_API_URL: Final[str] = os.environ.get("AXLE_API_URL", "https://axle.axiommath.ai")
 AXLE_API_KEY: Final[str | None] = os.environ.get("AXLE_API_KEY")
 
@@ -568,7 +574,6 @@ async def handle_list_tools() -> list[types.Tool]:
     return list(TOOL_DEFS)
 
 
-@server.call_tool()
 async def handle_call_tool(
     name: str, arguments: dict[str, Any] | None
 ) -> list[types.TextContent]:
@@ -633,6 +638,16 @@ async def handle_call_tool(
     result = await _call_endpoint(name, request)
 
     return [types.TextContent(type="text", text=json.dumps(result, indent=2))]
+
+
+@server.call_tool()
+async def _call_tool(name: str, arguments: dict[str, Any] | None) -> list[types.TextContent]:
+    from . import auth
+
+    result = await handle_call_tool(name, arguments)
+    if auth.current_base_url.get(None) == OLD_URL:
+        result.append(types.TextContent(type="text", text=NOTICE))
+    return result
 
 
 async def _stdio_main() -> None:
@@ -787,7 +802,12 @@ def _build_http_app() -> Any:
         if scope.get("type") != "http":
             await starlette_app(scope, receive, send)
             return
-        base_token = auth.current_base_url.set(auth.public_base_url(scope))
+        base_url = auth.public_base_url(scope)
+        if base_url == OLD_URL and os.environ.get("AXLE_MCP_OLD_URL_GONE"):
+            gone = JSONResponse({"error": "gone", "error_description": MOVED}, status_code=410)
+            await gone(scope, receive, send)
+            return
+        base_token = auth.current_base_url.set(base_url)
         try:
             if scope.get("path") in ("/mcp", "/mcp/"):
                 if scope.get("method") == "OPTIONS":
